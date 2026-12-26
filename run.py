@@ -15,8 +15,7 @@ import json
 import sys
 from datetime import date, datetime, timezone
 
-from pipeline import config, ingest, load, mart, quality, reconcile_step, validate
-
+from pipeline import config, export, ingest, load, mart, quality, reconcile_step, validate
 
 def run(db_path, period_end: date | None, tolerance: int) -> dict:
     config.OUT_DIR.mkdir(exist_ok=True)
@@ -66,6 +65,10 @@ def run(db_path, period_end: date | None, tolerance: int) -> dict:
     load.record_run(conn, load_id, loaded_at, status, summary)
     conn.close()
     (config.RUNS_DIR / f"{load_id}.json").write_text(json.dumps(summary, indent=2, default=str))
+
+    (config.RUNS_DIR / f"{load_id}.json").write_text(json.dumps(summary, indent=2, default=str))
+    export.export_csv(db_path)
+    return summary
     return summary
 
 
